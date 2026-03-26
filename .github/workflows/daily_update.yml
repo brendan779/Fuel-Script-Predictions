@@ -1,0 +1,27 @@
+name: Daily Fuel Update
+on:
+  schedule:
+    - cron: '0 22 * * *' # Runs daily at 8:00 AM Brisbane time
+  workflow_dispatch: # Allows manual run
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v3
+      - name: Set up Python
+        uses: actions/setup-python@v4
+        with:
+          python-version: '3.9'
+      - name: Install dependencies
+        run: pip install yfinance pandas
+      - name: Run update script
+        run: python update_prices.py
+      - name: Commit and push changes
+        run: |
+          git config --global user.name 'FuelBot'
+          git config --global user.email 'bot@fuel.com'
+          git add diesel_prices.db
+          git commit -m "Automated price update" || exit 0
+          git push
